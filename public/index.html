@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>P2P File Share</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>P2P File Share</h1>
+
+        <div class="tabs">
+            <button id="send-tab" class="active">Send File</button>
+            <button id="receive-tab">Receive File</button>
+        </div>
+
+        <!-- Sender Section -->
+        <div id="sender-section" class="section active-section">
+            <div class="card">
+                <h2>Send a File</h2>
+                <input type="file" id="file-input">
+                <button id="create-room-btn" disabled>Generate Code</button>
+
+                <div id="code-display" class="hidden">
+                    <p>Share this code with the receiver:</p>
+                    <div class="code-box" id="room-code">----</div>
+                    <p class="status" id="sender-status">Waiting for receiver...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Receiver Section -->
+        <div id="receiver-section" class="section">
+            <div class="card">
+                <h2>Receive a File</h2>
+                <input type="text" id="room-code-input" placeholder="Enter 4-digit code" maxlength="4">
+                <button id="join-room-btn">Receive File</button>
+                <p class="status" id="receiver-status"></p>
+                <div id="download-area" class="hidden">
+                    <p>Receiving file...</p>
+                    <progress id="receive-progress" value="0" max="100"></progress>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
