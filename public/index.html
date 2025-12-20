@@ -1,51 +1,206 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>P2P File Share</title>
-    <link rel="stylesheet" href="style.css">
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>File Sharing Homepage</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet"/>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#3b82f6",
+                        "primary-dark": "#2563eb",
+                        "background-light": "#f8f9fc",
+                        "background-dark": "#111827",
+                        "surface-light": "#ffffff",
+                        "surface-dark": "#1f2937",
+                        "text-light": "#1f2937",
+                        "text-dark": "#f3f4f6",
+                        "text-muted-light": "#6b7280",
+                        "text-muted-dark": "#9ca3af",
+                    },
+                    fontFamily: {
+                        sans: ["Inter", "sans-serif"],
+                    },
+                    borderRadius: {
+                        DEFAULT: "0.5rem",
+                    },
+                },
+            },
+        };
+    </script>
+    <style>
+        body { transition: background-color 0.3s ease, color 0.3s ease; }
+        .file-drop-zone { background-image: url(https://lh3.googleusercontent.com/aida-public/AB6AXuAFLFzj3grsT69Eysr-x8A3tEUZSqCKVA-5m_fPpHVJIwN8WSgltyz2a5C0FptlhWCcLNszBSHFTuS_OiCePOjQZ0a_VmzBqlhkfiQCGPfJRRsI_I5artypYHkf1xT2NBfg9EWkaWg7NH6uTZVrxC5VOLLNP-HcqfGjvO3Qz-lnO7U0phyjrVzSGtxQVWwbMeF-MrkVbA2vLvUa-5rTJWtBACeQuG2Q2EPHNc6MqJ-vP67IiqYqpKurjaUrZmDqUaZsJIUm8eVMOQ); }
+        .dark .file-drop-zone { background-image: url(https://lh3.googleusercontent.com/aida-public/AB6AXuDVtOVtvTktFQpdzYVFVVW4ABGYCYIBfA4yT2fjxQ-DOngWqp_iFmQmMYrWe1b2vwr9gM_xOu1uS4FYShian8z67-ULludYE6tBf1AnokGhC9zGVsGQrtUEqwdbrkLWMntjqWG4czOO0OxfIX7KoR1o07Ds1QufdEhaV3ef4Oroq-rmFTCyGNBu_WCDuTPOo-fCPqwzZ28YxyC9zXbqCUw3iEytlQQLzE9YZNaq7RVFUKGJYZIPOFCX_9mQ0s6HVTcAz2oBl4kchQ); }
+    </style>
 </head>
-<body>
-    <div class="container">
-        <h1>P2P File Share</h1>
-
-        <div class="tabs">
-            <button id="send-tab" class="active">Send File</button>
-            <button id="receive-tab">Receive File</button>
+<body class="bg-background-light dark:bg-background-dark text-text-light dark:text-text-dark min-h-screen flex flex-col font-sans antialiased">
+<header class="w-full border-b border-gray-200 dark:border-gray-700 bg-surface-light dark:bg-surface-dark shadow-sm z-10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+        <div class="flex items-center space-x-2">
+            <span class="material-icons-round text-primary text-3xl">share</span>
+            <span class="text-xl font-bold tracking-tight text-gray-900 dark:text-white">QuickShare</span>
         </div>
+        <div class="flex items-center space-x-4">
+            <button class="p-2 rounded-full text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-primary" onclick="document.documentElement.classList.toggle('dark')">
+                <span class="material-icons-round dark:hidden">dark_mode</span>
+                <span class="material-icons-round hidden dark:block">light_mode</span>
+            </button>
+            <a class="text-sm font-medium text-gray-600 dark:text-gray-300 hover:text-primary dark:hover:text-primary transition-colors" href="#">History</a>
+            <a class="text-sm font-medium text-gray-600 dark:text-gray-300 hover:text-primary dark:hover:text-primary transition-colors" href="#">About</a>
+        </div>
+    </div>
+</header>
+<main class="flex-grow flex flex-col items-center justify-center p-4 sm:p-8">
+    <div class="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-start">
 
-        <!-- Sender Section -->
-        <div id="sender-section" class="section active-section">
-            <div class="card">
-                <h2>Send a File</h2>
-                <input type="file" id="file-input">
-                <button id="create-room-btn" disabled>Generate Code</button>
+        <!-- SENDER SECTION -->
+        <section class="bg-surface-light dark:bg-surface-dark rounded-xl shadow-lg border border-gray-100 dark:border-gray-700 overflow-hidden transform transition hover:shadow-xl">
+            <div class="p-6 sm:p-8">
+                <div class="flex items-center mb-6">
+                    <div class="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center mr-4">
+                        <span class="material-icons-round text-primary text-xl">file_upload</span>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-900 dark:text-white">Send Files</h2>
+                        <p class="text-text-muted-light dark:text-text-muted-dark text-sm">Securely upload and share with a code.</p>
+                    </div>
+                </div>
 
-                <div id="code-display" class="hidden">
-                    <p>Share this code with the receiver:</p>
-                    <div class="code-box" id="room-code">----</div>
-                    <p class="status" id="sender-status">Waiting for receiver...</p>
+                <!-- Drop Zone -->
+                <div id="drop-zone" class="file-drop-zone w-full h-64 rounded-lg bg-blue-50/50 dark:bg-blue-900/10 flex flex-col items-center justify-center cursor-pointer hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-colors group relative">
+                    <span class="material-icons-round text-primary/60 dark:text-blue-400/60 text-5xl mb-4 group-hover:scale-110 transition-transform duration-300">cloud_upload</span>
+                    <p id="file-label" class="text-lg font-medium text-gray-700 dark:text-gray-200">Drag &amp; Drop files here</p>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 mt-2">or <span class="text-primary font-semibold underline">browse files</span></p>
+                    <input id="file-input" class="hidden" type="file"/>
+                </div>
+
+                <div class="mt-6 space-y-4">
+                    <div class="flex items-center justify-between text-sm text-gray-500 dark:text-gray-400 bg-gray-50 dark:bg-gray-800 p-3 rounded border border-gray-100 dark:border-gray-700">
+                        <div class="flex items-center">
+                            <span class="material-icons-round text-base mr-2">info</span>
+                            <span>Max file size: 2GB</span>
+                        </div>
+                        <span>Files expire in 24h</span>
+                    </div>
+
+                    <!-- Code Display Area (Hidden initially) -->
+                    <div id="code-result-area" class="hidden pt-4 border-t border-gray-100 dark:border-gray-700">
+                        <p class="text-sm text-center mb-2 text-gray-600 dark:text-gray-300">Your sharing code is ready:</p>
+                        <div class="flex justify-center space-x-2">
+                            <div id="generated-code" class="bg-gray-100 dark:bg-gray-800 text-3xl font-mono font-bold py-2 px-4 rounded border border-gray-200 dark:border-gray-600 tracking-widest text-primary">
+                                ----
+                            </div>
+                        </div>
+                        <p id="sender-status" class="text-center text-sm text-primary mt-2">Waiting for receiver...</p>
+                    </div>
+
+                    <button id="generate-btn" disabled class="w-full bg-primary disabled:opacity-50 hover:bg-blue-600 text-white font-semibold py-3 px-4 rounded-lg shadow-md transition-all duration-200 flex items-center justify-center space-x-2">
+                        <span>Upload &amp; Generate Code</span>
+                        <span class="material-icons-round text-sm">arrow_forward</span>
+                    </button>
                 </div>
             </div>
-        </div>
+        </section>
 
-        <!-- Receiver Section -->
-        <div id="receiver-section" class="section">
-            <div class="card">
-                <h2>Receive a File</h2>
-                <input type="text" id="room-code-input" placeholder="Enter 4-digit code" maxlength="4">
-                <button id="join-room-btn">Receive File</button>
-                <p class="status" id="receiver-status"></p>
-                <div id="download-area" class="hidden">
-                    <p>Receiving file...</p>
-                    <progress id="receive-progress" value="0" max="100"></progress>
+        <!-- RECEIVER SECTION -->
+        <section class="bg-surface-light dark:bg-surface-dark rounded-xl shadow-lg border border-gray-100 dark:border-gray-700 overflow-hidden transform transition hover:shadow-xl h-full">
+            <div class="p-6 sm:p-8 h-full flex flex-col">
+                <div class="flex items-center mb-6">
+                    <div class="w-10 h-10 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center mr-4">
+                        <span class="material-icons-round text-green-600 dark:text-green-400 text-xl">file_download</span>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-900 dark:text-white">Receive Files</h2>
+                        <p class="text-text-muted-light dark:text-text-muted-dark text-sm">Enter a 4-digit code to download.</p>
+                    </div>
                 </div>
+
+                <div class="flex-grow flex flex-col justify-center py-8">
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-4 text-center" for="code-input">
+                        Input the 4-digit key provided by the sender
+                    </label>
+                    <div class="flex justify-center mb-8">
+                        <input id="code-input" class="block w-48 text-center text-4xl font-mono tracking-[0.5em] font-bold rounded-lg border-2 border-gray-300 dark:border-gray-600 shadow-sm focus:border-primary focus:ring focus:ring-primary focus:ring-opacity-50 dark:bg-gray-800 dark:text-white dark:placeholder-gray-600 transition-all placeholder:tracking-[0.5em]" maxlength="4" placeholder="0000" type="text"/>
+                    </div>
+
+                    <div class="bg-yellow-50 dark:bg-yellow-900/20 border-l-4 border-yellow-400 p-4 mb-8 rounded-r">
+                        <div class="flex">
+                            <div class="flex-shrink-0">
+                                <span class="material-icons-round text-yellow-400">warning_amber</span>
+                            </div>
+                            <div class="ml-3">
+                                <p class="text-sm text-yellow-700 dark:text-yellow-200">
+                                    Only download files from sources you trust.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Receiver Progress (Hidden initially) -->
+                    <div id="download-progress-area" class="hidden mb-4">
+                        <p id="receiver-status" class="text-sm text-gray-600 dark:text-gray-300 mb-1">Receiving...</p>
+                        <div class="w-full bg-gray-200 rounded-full h-2.5 dark:bg-gray-700">
+                            <div id="receive-progress-bar" class="bg-blue-600 h-2.5 rounded-full" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                </div>
+                <div class="mt-auto">
+                    <button id="receiver-btn" class="w-full bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 text-gray-900 dark:text-white font-semibold py-3 px-4 rounded-lg border border-gray-200 dark:border-gray-600 shadow-sm transition-all duration-200 flex items-center justify-center space-x-2">
+                        <span class="material-icons-round text-gray-500 dark:text-gray-400">download</span>
+                        <span>Download File</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <div class="mt-16 w-full max-w-4xl text-center">
+        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-8">How does it work?</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="flex flex-col items-center">
+                <div class="w-12 h-12 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center mb-4 text-gray-500 dark:text-gray-400 font-bold text-xl">1</div>
+                <h4 class="font-medium text-gray-900 dark:text-white mb-2">Upload File</h4>
+                <p class="text-sm text-gray-500 dark:text-gray-400 px-4">Drag your file into the send box. We'll encrypt it securely.</p>
+            </div>
+            <div class="flex flex-col items-center relative">
+                <div class="hidden md:block absolute top-6 -left-1/2 w-full h-0.5 bg-gray-200 dark:bg-gray-700 -z-10"></div>
+                <div class="w-12 h-12 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center mb-4 text-gray-500 dark:text-gray-400 font-bold text-xl">2</div>
+                <h4 class="font-medium text-gray-900 dark:text-white mb-2">Share Code</h4>
+                <p class="text-sm text-gray-500 dark:text-gray-400 px-4">You receive a unique 4-digit code. Share it with your recipient.</p>
+            </div>
+            <div class="flex flex-col items-center relative">
+                <div class="hidden md:block absolute top-6 -left-1/2 w-full h-0.5 bg-gray-200 dark:bg-gray-700 -z-10"></div>
+                <div class="w-12 h-12 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center mb-4 text-gray-500 dark:text-gray-400 font-bold text-xl">3</div>
+                <h4 class="font-medium text-gray-900 dark:text-white mb-2">Download</h4>
+                <p class="text-sm text-gray-500 dark:text-gray-400 px-4">Recipient enters the code on their device and the download starts.</p>
             </div>
         </div>
     </div>
+</main>
+<footer class="w-full border-t border-gray-200 dark:border-gray-700 bg-surface-light dark:bg-surface-dark py-6 mt-8">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center text-sm">
+        <div class="flex items-center space-x-1 mb-4 md:mb-0">
+            <span class="text-text-muted-light dark:text-text-muted-dark">Powered by</span>
+            <span class="font-semibold text-primary">QuickShare Cloud</span>
+        </div>
+        <div class="flex space-x-6 text-text-muted-light dark:text-text-muted-dark">
+            <a class="hover:text-primary transition-colors" href="#">Privacy</a>
+            <a class="hover:text-primary transition-colors" href="#">Terms</a>
+            <a class="hover:text-primary transition-colors" href="#">Report Abuse</a>
+        </div>
+    </div>
+</footer>
 
-    <script src="/socket.io/socket.io.js"></script>
-    <script src="script.js"></script>
+<script src="/socket.io/socket.io.js"></script>
+<script src="script.js"></script>
 </body>
 </html>

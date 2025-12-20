@@ -1,22 +1,20 @@
 const socket = io();
 
 // DOM Elements
-const sendTab = document.getElementById('send-tab');
-const receiveTab = document.getElementById('receive-tab');
-const senderSection = document.getElementById('sender-section');
-const receiverSection = document.getElementById('receiver-section');
-
 const fileInput = document.getElementById('file-input');
-const createRoomBtn = document.getElementById('create-room-btn');
-const codeDisplay = document.getElementById('code-display');
-const roomCodeEl = document.getElementById('room-code');
+const dropZone = document.getElementById('drop-zone');
+const fileLabel = document.getElementById('file-label');
+const generateBtn = document.getElementById('generate-btn');
+
+const codeResultArea = document.getElementById('code-result-area');
+const generatedCodeEl = document.getElementById('generated-code');
 const senderStatus = document.getElementById('sender-status');
 
-const roomCodeInput = document.getElementById('room-code-input');
-const joinRoomBtn = document.getElementById('join-room-btn');
+const codeInput = document.getElementById('code-input');
+const receiverBtn = document.getElementById('receiver-btn');
+const downloadProgressArea = document.getElementById('download-progress-area');
 const receiverStatus = document.getElementById('receiver-status');
-const downloadArea = document.getElementById('download-area');
-const receiveProgress = document.getElementById('receive-progress');
+const receiveProgressBar = document.getElementById('receive-progress-bar');
 
 // State
 let isSender = false;
@@ -38,36 +36,53 @@ const rtcConfig = {
     ]
 };
 
-// UI Navigation
-sendTab.addEventListener('click', () => {
-    sendTab.classList.add('active');
-    receiveTab.classList.remove('active');
-    senderSection.classList.add('active-section');
-    receiverSection.classList.remove('active-section');
+// --- Drag & Drop & File Selection Logic ---
+
+dropZone.addEventListener('click', () => {
+    fileInput.click();
 });
 
-receiveTab.addEventListener('click', () => {
-    receiveTab.classList.add('active');
-    sendTab.classList.remove('active');
-    receiverSection.classList.add('active-section');
-    senderSection.classList.remove('active-section');
+dropZone.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    dropZone.classList.add('bg-blue-100', 'dark:bg-blue-800/30');
 });
 
-// --- Sender Logic ---
+dropZone.addEventListener('dragleave', () => {
+    dropZone.classList.remove('bg-blue-100', 'dark:bg-blue-800/30');
+});
 
-fileInput.addEventListener('change', () => {
-    if (fileInput.files.length > 0) {
-        createRoomBtn.disabled = false;
+dropZone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dropZone.classList.remove('bg-blue-100', 'dark:bg-blue-800/30');
+
+    if (e.dataTransfer.files.length > 0) {
+        fileInput.files = e.dataTransfer.files;
+        handleFileSelect();
     }
 });
 
-createRoomBtn.addEventListener('click', () => {
+fileInput.addEventListener('change', handleFileSelect);
+
+function handleFileSelect() {
+    if (fileInput.files.length > 0) {
+        const file = fileInput.files[0];
+        fileLabel.textContent = file.name;
+        generateBtn.disabled = false;
+        generateBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+    }
+}
+
+// --- Sender Logic ---
+
+generateBtn.addEventListener('click', () => {
     isSender = true;
     socket.emit('create-room', (response) => {
         roomId = response.roomId;
-        roomCodeEl.textContent = roomId;
-        codeDisplay.classList.remove('hidden');
-        createRoomBtn.classList.add('hidden');
+        generatedCodeEl.textContent = roomId;
+        codeResultArea.classList.remove('hidden');
+        // Disable button to prevent re-generation
+        generateBtn.disabled = true;
+        generateBtn.textContent = 'Code Generated';
         senderStatus.textContent = 'Waiting for receiver to join...';
     });
 });
@@ -92,22 +107,23 @@ socket.on('receiver-joined', async () => {
 
 // --- Receiver Logic ---
 
-joinRoomBtn.addEventListener('click', () => {
-    const code = roomCodeInput.value;
+receiverBtn.addEventListener('click', () => {
+    const code = codeInput.value;
     if (code.length === 4) {
         isSender = false;
         roomId = code;
         socket.emit('join-room', roomId, (response) => {
             if (response.success) {
-                receiverStatus.textContent = 'Joined room. Waiting for sender...';
-                joinRoomBtn.disabled = true;
+                // receiverStatus.textContent = 'Joined room. Waiting for sender...';
+                receiverBtn.disabled = true;
+                receiverBtn.textContent = 'Connecting...';
                 setupPeerConnection();
             } else {
-                receiverStatus.textContent = response.error;
+                alert(response.error); // Simple alert for error
             }
         });
     } else {
-        receiverStatus.textContent = 'Please enter a valid 4-digit code.';
+        alert('Please enter a valid 4-digit code.');
     }
 });
 
@@ -172,8 +188,11 @@ function setupDataChannel(channel) {
                 fileSize = metadata.size;
                 receivedBytes = 0;
                 receivedBuffers = [];
-                downloadArea.classList.remove('hidden');
+
+                downloadProgressArea.classList.remove('hidden');
                 receiverStatus.textContent = `Receiving ${fileName}...`;
+                receiveProgressBar.style.width = '0%';
+
             } else if (metadata.type === 'end') {
                 saveFile();
             }
@@ -184,7 +203,7 @@ function setupDataChannel(channel) {
 
             // Update progress
             const progress = (receivedBytes / fileSize) * 100;
-            receiveProgress.value = progress;
+            receiveProgressBar.style.width = `${progress}%`;
         }
     };
 }
@@ -213,6 +232,9 @@ function sendFile() {
         dataChannel.send(e.target.result);
         offset += e.target.result.byteLength;
 
+        // Optional: Update sender progress if we added a bar for them
+        // const progress = (offset / file.size) * 100;
+
         if (offset < file.size) {
             readSlice(offset);
         } else {
@@ -232,6 +254,8 @@ function sendFile() {
 
 function saveFile() {
     receiverStatus.textContent = 'File received! Downloading...';
+    receiveProgressBar.style.width = '100%';
+
     const blob = new Blob(receivedBuffers);
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -243,4 +267,7 @@ function saveFile() {
     // Reset for next file?
     receivedBuffers = [];
     receivedBytes = 0;
+
+    receiverBtn.textContent = 'Download Another File';
+    receiverBtn.disabled = false;
 }
