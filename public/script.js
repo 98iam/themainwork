@@ -232,11 +232,16 @@ function sendFile() {
         dataChannel.send(e.target.result);
         offset += e.target.result.byteLength;
 
-        // Optional: Update sender progress if we added a bar for them
-        // const progress = (offset / file.size) * 100;
-
         if (offset < file.size) {
-            readSlice(offset);
+            // Backpressure check: if buffer is full (> 64KB), wait for it to drain
+            if (dataChannel.bufferedAmount > 65536) {
+                dataChannel.onbufferedamountlow = () => {
+                    dataChannel.onbufferedamountlow = null; // Remove listener
+                    readSlice(offset);
+                };
+            } else {
+                readSlice(offset);
+            }
         } else {
             // Finished
             dataChannel.send(JSON.stringify({ type: 'end' }));
